@@ -54,7 +54,7 @@
     // Top of page: logo, headline, menu button names
     if (top.logo) {
       var logo = src(top.logo);
-      ['logoMain', 'logoSmall', 'logoFoot'].forEach(function (id) { $(id).src = logo; });
+      ['logoMain', 'logoSmall', 'logoFoot', 'logoIntro'].forEach(function (id) { $(id).src = logo; });
       $('favicon').href = logo;
     }
     $('logoMain').alt = biz;
@@ -327,6 +327,24 @@
     }, { threshold: 0 }).observe(head);
   }
 
+  // ---------- Opening animation: lift the curtain once the content, fonts and logo are ready ----------
+  var started = Date.now();
+  function launch() {
+    var d = document.documentElement;
+    if (!d.classList.contains('intro-on')) return;
+    var waits = [];
+    if (document.fonts && document.fonts.ready) waits.push(document.fonts.ready);
+    var lg = $('logoMain');
+    if (lg && !lg.complete) waits.push(new Promise(function (r) { lg.addEventListener('load', r); lg.addEventListener('error', r); }));
+    Promise.all(waits).then(function () {
+      setTimeout(function () {
+        d.classList.add('launched');
+        d.classList.remove('intro-on');
+        setTimeout(function () { var i = $('intro'); if (i) i.hidden = true; }, 1200);
+      }, Math.max(0, 1400 - (Date.now() - started)));
+    });
+  }
+
   text('year', String(new Date().getFullYear()));
   initTopbar();
 
@@ -345,6 +363,7 @@
     initGallery();
     initLightbox();
     initForm();
+    launch();
     // Jump to a section if the address ends in #gallery, #about and so on.
     if (location.hash) { var t = document.getElementById(location.hash.slice(1)); if (t) t.scrollIntoView(); }
   });

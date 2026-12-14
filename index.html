@@ -5,6 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Shruti’s Nest | Freshly Baked Cakes</title>
 <meta name="description" content="Shruti’s Nest is a home bakery baking fresh cakes since 2020. See the cake menu, browse the gallery, meet the baker and send a message through the contact form, WhatsApp or Instagram.">
+<script>
+/* Opening animation: shown while the page loads, skipped for people who turn off motion. */
+(function(){var d=document.documentElement;
+if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+d.classList.add('intro-on');
+setTimeout(function(){if(!d.classList.contains('launched')){d.classList.add('launched');d.classList.remove('intro-on')}},6000);})();
+</script>
 <link rel="icon" id="favicon" href="images/logo.png">
 <link href="https://fonts.googleapis.com/css2?family=Kaushan+Script&family=Marcellus&family=Manrope:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -103,6 +110,25 @@ dialog.lb{border:0;padding:0;background:transparent;max-width:min(94vw,760px);ov
 dialog.lb::backdrop{background:rgba(35,27,68,.78)}
 dialog.lb img{display:block;max-width:100%;max-height:84vh;margin:0 auto;border-radius:14px}
 dialog.lb .x{position:absolute;top:-44px;right:0;background:#fff;color:#231b44;border:0;border-radius:999px;padding:8px 18px;font:600 .9rem Manrope,sans-serif;cursor:pointer}
+
+/* ---- opening animation ---- */
+.intro{display:none}
+.intro-on .intro,.launched .intro{position:fixed;inset:0;z-index:100;display:grid;place-items:center;background:#fff;box-shadow:0 20px 50px -20px rgba(35,27,68,.25);border-radius:0 0 50% 50% / 0 0 0 0;transition:transform .95s cubic-bezier(.76,0,.24,1),border-radius .95s cubic-bezier(.76,0,.24,1)}
+.launched .intro{transform:translateY(-104%);border-radius:0 0 50% 50% / 0 0 18vh 18vh;pointer-events:none}
+.intro-in{display:grid;justify-items:center;gap:22px}
+.intro-logo{width:min(220px,56vw);height:auto;animation:introLogo 1.1s cubic-bezier(.2,.7,.2,1) both}
+.intro-bar{display:block;width:120px;height:2px;border-radius:2px;background:#d9d3ea;overflow:hidden}
+.intro-bar i{display:block;height:100%;width:100%;background:var(--accent);transform-origin:left;transform:scaleX(0);animation:introBar 2.4s cubic-bezier(.2,.6,.2,1) .2s forwards}
+.launched .intro-bar i{transform:scaleX(1);transition:transform .25s ease;animation:none}
+.launched .intro-in{opacity:0;transform:translateY(-14px);transition:opacity .4s ease,transform .5s ease}
+@keyframes introLogo{from{opacity:0;transform:scale(.92);filter:blur(6px)}to{opacity:1;transform:none;filter:none}}
+@keyframes introBar{to{transform:scaleX(.85)}}
+@keyframes rise{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
+.intro-on .head>*,.intro-on #cakes{opacity:0}
+.launched .head .logo{animation:rise .8s .35s cubic-bezier(.2,.7,.2,1) both}
+.launched .head .tag{animation:rise .8s .5s cubic-bezier(.2,.7,.2,1) both}
+.launched .head .nav{animation:rise .8s .62s cubic-bezier(.2,.7,.2,1) both}
+.launched #cakes{animation:rise 1s .75s cubic-bezier(.2,.7,.2,1) both}
 /* ---- contact section: deep plum info panel + form ---- */
 .contact-sec{max-width:1040px;margin:0 auto;padding:0 18px 72px}
 .contact-in{background:var(--panel);border-radius:24px;display:grid;overflow:hidden;position:relative;box-shadow:0 1px 2px rgba(35,27,68,.05),0 18px 40px -24px rgba(35,27,68,.35)}
@@ -202,6 +228,7 @@ dialog.lb .x{position:absolute;top:-44px;right:0;background:#fff;color:#231b44;b
 </style>
 </head>
 <body>
+<div class="intro" id="intro" aria-hidden="true"><div class="intro-in"><img class="intro-logo" id="logoIntro" src="images/logo.png" alt=""><span class="intro-bar"><i></i></span></div></div>
 <div class="topbar" id="topbar">
   <div class="topbar-in">
     <a href="#top-of-page" class="topbar-logo" id="logoSmallLink" aria-label="Shruti’s Nest, back to top"><img id="logoSmall" src="images/logo.png" alt="" width="407" height="383"></a>
@@ -313,6 +340,6 @@ dialog.lb .x{position:absolute;top:-44px;right:0;background:#fff;color:#231b44;b
 </footer>
 
 <dialog class="lb" id="lb" aria-label="Cake photo"><button type="button" class="x" id="lbx">Close</button><img id="lbi" alt=""></dialog>
-<script src="site.js?v=4" defer></script>
+<script src="site.js?v=5" defer></script>
 </body>
 </html>
