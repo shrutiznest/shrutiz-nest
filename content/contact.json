@@ -1,13 +1,6 @@
 {
   "title": "Get in touch",
   "text": "Have a question or an idea for a cake? Leave a note and Shruti will get back to you on the number you share.",
-  "whatsapp_number": "+91 96641 25436",
-  "whatsapp_message": "Hi Shruti's Nest, I'd like to ask about a cake.",
-  "whatsapp_button": "WhatsApp",
-  "instagram_handle": "shrutiznest",
-  "instagram_button": "Instagram",
-  "qr_image": "/images/whatsapp-qr.svg",
-  "qr_caption": "Scan to chat on WhatsApp",
   "occasions": [
     "Birthday",
     "Anniversary",
@@ -19,7 +12,13 @@
   "send_button": "Send message",
   "thanks_title": "Thank you!",
   "thanks_text": "Your note has reached Shruti. She will reply on the number you shared.",
+  "web3forms_key": "ebfc08e5749ec92930203c856ad03e23123a8d919dd2ed13fd59972abc15b9bc",
   "other_ways_title": "Or reach Shruti directly",
-  "callmebot_key": "",
-  "web3forms_key": ""
+  "whatsapp_number": "+91 96641 25436",
+  "whatsapp_message": "Hi Shruti's Nest, I'd like to ask about a cake.",
+  "whatsapp_button": "WhatsApp",
+  "instagram_handle": "shrutiznest",
+  "instagram_button": "Instagram",
+  "qr_image": "/images/whatsapp-qr.svg",
+  "qr_caption": "Scan to chat on WhatsApp"
 }
