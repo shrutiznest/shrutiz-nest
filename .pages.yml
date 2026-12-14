@@ -71,7 +71,7 @@ content:
             type: text
 
   - name: contact
-    label: 3. Get in touch (WhatsApp and Instagram)
+    label: 3. Get in touch (message form, WhatsApp and Instagram)
     icon: Call
     type: file
     path: content/contact.json
@@ -82,30 +82,52 @@ content:
       - name: text
         label: Message under the heading
         type: text
+      - name: occasions
+        label: Occasion choices in the form
+        description: The options people can pick from. Leave empty to hide the Occasion box.
+        type: string
+        list: true
+      - name: send_button
+        label: Send button text
+        type: string
+      - name: thanks_title
+        label: Heading after a message is sent
+        type: string
+      - name: thanks_text
+        label: Text after a message is sent
+        type: text
+      - name: callmebot_key
+        label: CallMeBot key (delivers form messages to WhatsApp)
+        description: "With this key, form messages arrive in Shruti's WhatsApp even from people who do not use WhatsApp. To get one, save +34 644 97 54 14 in her phone, send it the WhatsApp message 'I allow callmebot to send me messages', and paste the key it replies with here. If it is empty, the form opens WhatsApp with the visitor's message filled in instead."
+        type: string
+      - name: other_ways_title
+        label: Line above the WhatsApp and Instagram links
+        type: string
       - name: whatsapp_number
         label: WhatsApp number
-        description: Include the country code, for example +91 96641 25436. Leave empty to hide WhatsApp.
+        description: Include the country code, for example +91 96641 25436. Form messages are sent to this number. Leave empty to hide WhatsApp.
         type: string
       - name: whatsapp_message
         label: Ready-made WhatsApp message
-        description: Text that appears in the chat box when someone taps the WhatsApp button. They can change it before sending.
+        description: Text that appears in the chat box when someone taps the WhatsApp link. They can change it before sending.
         type: string
       - name: whatsapp_button
-        label: WhatsApp button text
+        label: WhatsApp link text
+        description: Shown before the number, for example "WhatsApp".
         type: string
       - name: instagram_handle
         label: Instagram username
         description: Without the @, for example shrutiznest. Leave empty to hide Instagram.
         type: string
       - name: instagram_button
-        label: Instagram button text
+        label: Instagram link text (only used if there is no username)
         type: string
       - name: qr_image
         label: WhatsApp QR code
-        description: Shown on computers only. If the WhatsApp number changes, upload a new QR code here (in the WhatsApp app, Settings, then the QR icon next to your name).
+        description: Shown small on computers only. If the WhatsApp number changes, upload a new QR code here (in the WhatsApp app, Settings, then the QR icon next to your name).
         type: image
       - name: qr_caption
-        label: Text under the QR code
+        label: Text next to the QR code
         type: string
 
   - name: gallery
@@ -122,11 +144,24 @@ content:
         type: string
       - name: show_more_button
         label: Show more button text
-        description: The button under the first 10 photos on computers.
+        description: The button under the first photos (12 on computers, 10 on phones).
+        type: string
+      - name: all_label
+        label: Name of the "All" filter button
+        type: string
+      - name: highlight_title
+        label: Purple tile, large text
+        description: The purple tile among the photos. Leave all three purple tile boxes empty to remove it.
+        type: string
+      - name: highlight_script
+        label: Purple tile, handwritten line
+        type: string
+      - name: highlight_text
+        label: Purple tile, small line
         type: string
       - name: photos
         label: Photos
-        description: The first 10 show on computers before the Show more button. Drag photos to change the order.
+        description: The first photos show large and small in a mosaic before the Show more button. Drag photos to change the order; the first one is the biggest.
         type: object
         list:
           collapsible:
@@ -144,6 +179,12 @@ content:
             label: Short description
             description: Describe the cake in a few words, for example "Pink butterfly birthday cake". Used for people who use screen readers and by search engines.
             type: string
+          - name: category
+            label: Category
+            description: Decides which filter button shows this photo. Each category used here gets its own button.
+            type: select
+            options:
+              values: ["Birthday", "Kids & themes", "Celebrations", "Festive", "Fresh & classic"]
 
   - name: about
     label: 5. Meet the baker

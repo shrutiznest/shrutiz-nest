@@ -82,21 +82,30 @@
       ms.appendChild(sec);
     });
 
-    // Get in touch
+    // Get in touch: message form first, WhatsApp / Instagram / QR as smaller links below
     text('contactTitle', contact.title);
     text('contactText', contact.text);
-    if (contact.whatsapp_button) text('waBtnText', contact.whatsapp_button);
-    if (contact.instagram_button) text('igBtn', contact.instagram_button);
-    if (contact.qr_caption) text('qrCaption', contact.qr_caption);
+    if (contact.send_button) text('sendText', contact.send_button);
+    if (contact.thanks_title) text('thanksTitle', contact.thanks_title);
+    if (contact.thanks_text) text('thanksText', contact.thanks_text);
+    if (contact.other_ways_title) text('altTitle', contact.other_ways_title);
+    var occ = $('inqOcc');
+    (contact.occasions || []).forEach(function (o) {
+      if (!o) return;
+      var op = document.createElement('option'); op.textContent = o; occ.appendChild(op);
+    });
+    if (occ.options.length < 2) occ.closest('.f').hidden = true;
     var wa = whatsappLink(contact.whatsapp_number, contact.whatsapp_message);
     var ig = instagramLink(contact.instagram_handle);
     var igName = contact.instagram_handle ? '@' + String(contact.instagram_handle).trim().replace(/^@/, '') : '';
+    text('waBtnText', (contact.whatsapp_button || 'WhatsApp') + (contact.whatsapp_number ? ' ' + contact.whatsapp_number : ''));
+    text('igBtnText', igName || contact.instagram_button || 'Instagram');
+    if (contact.qr_caption) text('qrCaption', contact.qr_caption);
     if (wa) {
       showLink($('waBtn'), wa);
-      showLink($('waNum'), wa, contact.whatsapp_number);
       showLink($('footWa'), wa, contact.whatsapp_number);
     } else {
-      $('waBtn').hidden = true; $('waNumWrap').hidden = true; $('footWaItem').hidden = true;
+      $('waBtn').hidden = true; $('footWaItem').hidden = true;
     }
     if (ig) {
       showLink($('igBtn'), ig);
@@ -106,6 +115,11 @@
     }
     if (contact.qr_image && wa) { $('qrImg').src = src(contact.qr_image); }
     else { $('qrFig').hidden = true; }
+    if (!wa && !ig) $('altWrap').hidden = true;
+    formSettings = {
+      number: String(contact.whatsapp_number || '').replace(/\D/g, ''),
+      key: String(contact.callmebot_key || '').trim()
+    };
 
     // Cake gallery
     text('galTitle', gallery.title);
@@ -117,6 +131,7 @@
       if (!ph || !ph.image) return;
       var fig = document.createElement('figure');
       fig.className = 'ph';
+      if (ph.category) { fig.setAttribute('data-cat', ph.category); fig.setAttribute('data-tag', ph.category); }
       var btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'zoom';
@@ -130,6 +145,16 @@
       fig.appendChild(btn);
       grid.appendChild(fig);
     });
+    galSettings = { all: gallery.all_label || 'All' };
+    if (gallery.highlight_title || gallery.highlight_script || gallery.highlight_text) {
+      var nt = document.createElement('div');
+      nt.className = 'note-tile'; nt.id = 'noteTile'; nt.setAttribute('aria-hidden', 'true');
+      [['span', 'big', gallery.highlight_title], ['span', 'script', gallery.highlight_script], ['p', '', gallery.highlight_text]].forEach(function (x) {
+        if (!x[2]) return;
+        var e = document.createElement(x[0]); if (x[1]) e.className = x[1]; e.textContent = x[2]; nt.appendChild(e);
+      });
+      grid.appendChild(nt);
+    }
 
     // Meet the baker
     text('about-title', about.title);
@@ -160,68 +185,120 @@
     if (!fn.children.length) $('footNotesCol').hidden = true;
   }
 
-  // ---------- Gallery: grid with "Show more" on larger screens, carousel on phones ----------
+  // ---------- Gallery: mosaic of mixed tile sizes, category filters, "Show more" ----------
+  var galSettings = { all: 'All' }, formSettings = { number: '', key: '' };
   function initGallery() {
-    var grid = $('cakeGrid'), figs = [].slice.call(grid.querySelectorAll('.ph')),
-        step = 10, shown = step,
-        btn = $('more'), cnt = $('morec'), prev = $('carPrev'), next = $('carNext'), cc = $('carCount'),
-        mq = window.matchMedia('(min-width:720px)'),
-        rm = window.matchMedia('(prefers-reduced-motion: reduce)'), raf = 0;
+    var grid = $('cakeGrid'), figs = [].slice.call(grid.querySelectorAll('.ph')), note = $('noteTile'),
+        btn = $('more'), cnt = $('morec'), chipBox = $('galChips'),
+        mq = window.matchMedia('(min-width:720px)'), rm = window.matchMedia('(prefers-reduced-motion: reduce)'),
+        pattern = ['s-big', '', '', 's-tall', '', 's-wide', 's-blob', '', 's-tall', '', '', 's-blob'],
+        filter = '', shown = 0;
     if (!figs.length) { $('gallery').hidden = true; return; }
-
-    function center(f) { return f.offsetLeft + f.offsetWidth / 2; }
-    function idx() {
-      var c = grid.scrollLeft + grid.clientWidth / 2, b = 0, bd = 1e9;
-      for (var i = 0; i < figs.length; i++) {
-        var d = Math.abs(center(figs[i]) - c);
-        if (d < bd) { bd = d; b = i; }
-      }
-      return b;
-    }
-    function update() {
-      var i = idx();
-      cc.textContent = (i + 1) + ' / ' + figs.length;
-      prev.disabled = i <= 0;
-      next.disabled = i >= figs.length - 1;
-    }
-    function go(i) {
-      i = Math.max(0, Math.min(figs.length - 1, i));
-      grid.scrollTo({ left: center(figs[i]) - grid.clientWidth / 2, behavior: rm.matches ? 'auto' : 'smooth' });
-    }
+    function step() { return mq.matches ? 12 : 10; }
+    function list() { return figs.filter(function (f) { return !filter || f.getAttribute('data-cat') === filter; }); }
     function render() {
-      if (mq.matches) {
-        figs.forEach(function (f, i) { f.hidden = i >= shown; });
-        var all = shown >= figs.length;
-        btn.hidden = all;
-        cnt.textContent = all ? 'Showing all ' + figs.length + ' cakes'
-                              : 'Showing ' + shown + ' of ' + figs.length + ' cakes';
-        grid.removeAttribute('tabindex');
-      } else {
-        figs.forEach(function (f) { f.hidden = false; });
-        grid.setAttribute('tabindex', '0');
-        update();
-      }
+      var l = list();
+      figs.forEach(function (f) { f.hidden = true; f.classList.remove('s-big', 's-tall', 's-wide', 's-blob'); });
+      l.forEach(function (f, i) {
+        if (i < shown) { f.hidden = false; var c = pattern[i % pattern.length]; if (c) f.classList.add(c); }
+      });
+      if (note) { note.hidden = !!filter || l.length < 3; if (!note.hidden) grid.insertBefore(note, l[2]); }
+      var all = shown >= l.length;
+      btn.hidden = all;
+      cnt.textContent = all ? 'Showing all ' + l.length + ' cakes' : 'Showing ' + shown + ' of ' + l.length + ' cakes';
+    }
+    // Filter buttons: one per category used in the gallery, in the order they first appear.
+    var cats = [];
+    figs.forEach(function (f) { var c = f.getAttribute('data-cat'); if (c && cats.indexOf(c) < 0) cats.push(c); });
+    if (cats.length > 1) {
+      [''].concat(cats).forEach(function (c) {
+        var b = document.createElement('button');
+        b.type = 'button'; b.className = 'fchip';
+        b.setAttribute('aria-pressed', c ? 'false' : 'true');
+        b.textContent = c || galSettings.all;
+        var n = document.createElement('b');
+        n.textContent = c ? figs.filter(function (f) { return f.getAttribute('data-cat') === c; }).length : figs.length;
+        b.appendChild(n);
+        b.addEventListener('click', function () {
+          filter = c; shown = step();
+          [].forEach.call(chipBox.children, function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+          figs.forEach(function (f) { f.classList.add('in'); });
+          render();
+        });
+        chipBox.appendChild(b);
+      });
+      chipBox.hidden = false;
     }
     btn.addEventListener('click', function () {
-      var first = shown;
-      shown = Math.min(figs.length, shown + step);
+      var l = list(), first = shown;
+      shown = Math.min(l.length, shown + step());
       render();
-      var b = figs[first] && figs[first].querySelector('button');
+      var b = l[first] && l[first].querySelector('button');
       if (b) b.focus({ preventScroll: true });
     });
-    prev.addEventListener('click', function () { go(idx() - 1); });
-    next.addEventListener('click', function () { go(idx() + 1); });
-    grid.addEventListener('scroll', function () {
-      if (!mq.matches) { cancelAnimationFrame(raf); raf = requestAnimationFrame(update); }
-    }, { passive: true });
-    grid.addEventListener('keydown', function (e) {
-      if (mq.matches) return;
-      if (e.key === 'ArrowRight') { e.preventDefault(); go(idx() + 1); }
-      else if (e.key === 'ArrowLeft') { e.preventDefault(); go(idx() - 1); }
-    });
-    if (mq.addEventListener) mq.addEventListener('change', render);
-    else if (mq.addListener) mq.addListener(render);
+    shown = step();
     render();
+    if ('IntersectionObserver' in window && !rm.matches) {
+      var io = new IntersectionObserver(function (es) {
+        es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
+      }, { rootMargin: '0px 0px -40px 0px' });
+      figs.forEach(function (f, i) { f.classList.add('reveal'); f.style.transitionDelay = ((i % 4) * 60) + 'ms'; io.observe(f); });
+    }
+  }
+
+  // ---------- Message form ----------
+  // With a CallMeBot key (set in Pages CMS, "Get in touch"), messages go straight to Shruti's WhatsApp,
+  // even from visitors who do not use WhatsApp. Without one, the visitor gets a button that opens
+  // WhatsApp with their message filled in.
+  function initForm() {
+    var form = $('inq'), st = $('inqStatus'), thx = $('inqThanks'), sendBtn = form.querySelector('.send'), d = $('inqDate');
+    try { var t = new Date(); t.setMinutes(t.getMinutes() - t.getTimezoneOffset()); d.min = t.toISOString().slice(0, 10); } catch (e) {}
+    function val(n) { return (form.elements[n].value || '').trim(); }
+    function mark(n, bad) { form.elements[n].setAttribute('aria-invalid', bad ? 'true' : 'false'); }
+    ['name', 'phone', 'message'].forEach(function (n) {
+      form.elements[n].addEventListener('input', function () { mark(n, false); st.textContent = ''; st.classList.remove('err'); });
+    });
+    function done() { form.hidden = true; thx.hidden = false; thx.focus(); }
+    $('inqAgain').addEventListener('click', function () {
+      form.reset(); thx.hidden = true; form.hidden = false; st.textContent = ''; form.elements.name.focus();
+    });
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var name = val('name'), phone = val('phone'), msg = val('message'), digits = phone.replace(/\D/g, '').length, bad = [];
+      if (!name) bad.push('name');
+      if (digits < 10 || digits > 15) bad.push('phone');
+      if (!msg) bad.push('message');
+      ['name', 'phone', 'message'].forEach(function (n) { mark(n, bad.indexOf(n) > -1); });
+      if (bad.length) {
+        st.classList.add('err');
+        st.textContent = bad.length === 1 && bad[0] === 'phone' ? 'Please add a phone number Shruti can reach you on.'
+                                                                 : 'Please fill in your name, phone number and message.';
+        form.elements[bad[0]].focus();
+        return;
+      }
+      var occ = val('occasion'), date = val('date');
+      var body = '*New message from the website*\nName: ' + name + '\nPhone: ' + phone +
+                 (occ ? '\nOccasion: ' + occ : '') + (date ? '\nDate needed: ' + date : '') + '\n\n' + msg;
+      st.classList.remove('err');
+      st.textContent = '';
+      if (formSettings.key && formSettings.number) {
+        sendBtn.disabled = true; st.textContent = 'Sending…';
+        fetch('https://api.callmebot.com/whatsapp.php?phone=%2B' + formSettings.number +
+              '&apikey=' + encodeURIComponent(formSettings.key) + '&text=' + encodeURIComponent(body), { mode: 'no-cors' })
+          .then(function () { sendBtn.disabled = false; st.textContent = ''; done(); })
+          .catch(function () {
+            sendBtn.disabled = false; st.classList.add('err');
+            st.textContent = 'That did not go through. Please try again, or use WhatsApp or Instagram below.';
+          });
+      } else if (formSettings.number) {
+        var a = document.createElement('a');
+        a.href = 'https://wa.me/' + formSettings.number + '?text=' + encodeURIComponent(body);
+        a.target = '_blank'; a.rel = 'noopener'; a.className = 'btn wa-go'; a.textContent = 'Open WhatsApp to send';
+        st.appendChild(document.createTextNode('Your message is ready. '));
+        st.appendChild(document.createElement('br'));
+        st.appendChild(a);
+      }
+    });
   }
 
   // ---------- Larger photo view ----------
@@ -264,6 +341,7 @@
     render(c);
     initGallery();
     initLightbox();
+    initForm();
     // Jump to a section if the address ends in #gallery, #about and so on.
     if (location.hash) { var t = document.getElementById(location.hash.slice(1)); if (t) t.scrollIntoView(); }
   });

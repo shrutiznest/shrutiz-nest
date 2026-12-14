@@ -1,11 +1,24 @@
 {
   "title": "Get in touch",
-  "text": "Have a question or an idea for a cake? We would love to hear from you.",
+  "text": "Have a question or an idea for a cake? Leave a note and Shruti will get back to you on the number you share.",
   "whatsapp_number": "+91 96641 25436",
   "whatsapp_message": "Hi Shruti's Nest, I'd like to ask about a cake.",
-  "whatsapp_button": "Chat on WhatsApp",
+  "whatsapp_button": "WhatsApp",
   "instagram_handle": "shrutiznest",
-  "instagram_button": "Message us on Instagram",
+  "instagram_button": "Instagram",
   "qr_image": "/images/whatsapp-qr.svg",
-  "qr_caption": "Scan with your phone camera to chat on WhatsApp"
+  "qr_caption": "Scan to chat",
+  "occasions": [
+    "Birthday",
+    "Anniversary",
+    "Baby shower or reveal",
+    "Housewarming",
+    "Festival or puja",
+    "Something else"
+  ],
+  "send_button": "Send message",
+  "thanks_title": "Thank you!",
+  "thanks_text": "Your note has reached Shruti. She will reply on the number you shared.",
+  "other_ways_title": "Or reach Shruti directly",
+  "callmebot_key": ""
 }
