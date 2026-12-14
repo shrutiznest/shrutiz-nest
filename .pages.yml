@@ -112,15 +112,15 @@ content:
         description: Text that appears in the chat box when someone taps the WhatsApp link. They can change it before sending.
         type: string
       - name: whatsapp_button
-        label: WhatsApp link text
-        description: Shown before the number, for example "WhatsApp".
+        label: WhatsApp label
+        description: Small text shown above the number, for example "WhatsApp".
         type: string
       - name: instagram_handle
         label: Instagram username
         description: Without the @, for example shrutiznest. Leave empty to hide Instagram.
         type: string
       - name: instagram_button
-        label: Instagram link text (only used if there is no username)
+        label: Instagram label
         type: string
       - name: qr_image
         label: WhatsApp QR code

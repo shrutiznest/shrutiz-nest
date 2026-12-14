@@ -99,8 +99,10 @@
     var wa = whatsappLink(contact.whatsapp_number, contact.whatsapp_message);
     var ig = instagramLink(contact.instagram_handle);
     var igName = contact.instagram_handle ? '@' + String(contact.instagram_handle).trim().replace(/^@/, '') : '';
-    text('waBtnText', (contact.whatsapp_button || 'WhatsApp') + (contact.whatsapp_number ? ' ' + contact.whatsapp_number : ''));
-    text('igBtnText', igName || contact.instagram_button || 'Instagram');
+    text('waBtnText', contact.whatsapp_button || 'WhatsApp');
+    text('waBtnSub', contact.whatsapp_number);
+    text('igBtnText', contact.instagram_button || 'Instagram');
+    text('igBtnSub', igName);
     if (contact.qr_caption) text('qrCaption', contact.qr_caption);
     if (wa) {
       showLink($('waBtn'), wa);

@@ -7,13 +7,13 @@
   "instagram_handle": "shrutiznest",
   "instagram_button": "Instagram",
   "qr_image": "/images/whatsapp-qr.svg",
-  "qr_caption": "Scan to chat",
+  "qr_caption": "Scan to chat on WhatsApp",
   "occasions": [
     "Birthday",
     "Anniversary",
     "Baby shower or reveal",
     "Housewarming",
-    "Festival or puja",
+    "Festival",
     "Something else"
   ],
   "send_button": "Send message",
