@@ -12,7 +12,7 @@
   "send_button": "Send message",
   "thanks_title": "Thank you!",
   "thanks_text": "Your note has reached Shruti. She will reply on the number you shared.",
-  "web3forms_key": "ebfc08e5749ec92930203c856ad03e23123a8d919dd2ed13fd59972abc15b9bc",
+  "web3forms_key": "",
   "other_ways_title": "Or reach Shruti directly",
   "whatsapp_number": "+91 96641 25436",
   "whatsapp_message": "Hi Shruti's Nest, I'd like to ask about a cake.",
@@ -20,5 +20,6 @@
   "instagram_handle": "shrutiznest",
   "instagram_button": "Instagram",
   "qr_image": "/images/whatsapp-qr.svg",
-  "qr_caption": "Scan to chat on WhatsApp"
+  "qr_caption": "Scan to chat on WhatsApp",
+  "form_email": "shruti.phans@gmail.com"
 }

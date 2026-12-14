@@ -122,7 +122,8 @@
     formSettings = {
       number: String(contact.whatsapp_number || '').replace(/\D/g, ''),
       key: String(contact.callmebot_key || '').trim(),
-      email: String(contact.web3forms_key || '').trim(),
+      email: /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(contact.web3forms_key || '').trim()) ? String(contact.web3forms_key).trim() : '',
+      inbox: String(contact.form_email || '').trim(),
       biz: page.business_name || 'Shruti’s Nest'
     };
 
@@ -191,7 +192,7 @@
   }
 
   // ---------- Gallery: mosaic of mixed tile sizes, category filters, "Show more" ----------
-  var galSettings = { all: 'All' }, formSettings = { number: '', key: '', email: '', biz: '' };
+  var galSettings = { all: 'All' }, formSettings = { number: '', key: '', email: '', inbox: '', biz: '' };
   function initGallery() {
     var grid = $('cakeGrid'), figs = [].slice.call(grid.querySelectorAll('.ph')), note = $('noteTile'),
         btn = $('more'), cnt = $('morec'), chipBox = $('galChips'),
@@ -306,6 +307,31 @@
           .then(function (res) {
             sendBtn.disabled = false; st.textContent = '';
             if (res && res.success) done(); else throw new Error((res && res.message) || 'failed');
+          })
+          .catch(function () {
+            sendBtn.disabled = false; st.classList.add('err');
+            st.textContent = 'That did not go through. Please try again, or use WhatsApp or Instagram.';
+          });
+      } else if (formSettings.inbox) {
+        // FormSubmit: no account needed. The very first message sends Shruti an "Activate" email;
+        // once she clicks it, every message arrives in her inbox.
+        sendBtn.disabled = true; st.textContent = 'Sending…';
+        var fs = {
+          _subject: 'New message from ' + name + ' (website)',
+          _template: 'table', _captcha: 'false',
+          Name: name, Phone: phone
+        };
+        if (occ) fs.Occasion = occ;
+        if (date) fs['Date needed'] = date;
+        fs.Message = msg;
+        fetch('https://formsubmit.co/ajax/' + encodeURIComponent(formSettings.inbox), {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+          body: JSON.stringify(fs)
+        }).then(function (r) { return r.json(); })
+          .then(function (res) {
+            sendBtn.disabled = false; st.textContent = '';
+            if (res && String(res.success) === 'true') done(); else throw new Error((res && res.message) || 'failed');
           })
           .catch(function () {
             sendBtn.disabled = false; st.classList.add('err');

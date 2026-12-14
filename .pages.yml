@@ -96,9 +96,13 @@ content:
       - name: thanks_text
         label: Text after a message is sent
         type: text
+      - name: form_email
+        label: Email address for form messages
+        description: "Every message sent through the form is emailed here. The first time, this address gets an email from FormSubmit with an Activate button; click it once and messages arrive from then on. Leave empty to turn email off."
+        type: string
       - name: web3forms_key
-        label: Web3Forms access key (sends form messages by email)
-        description: "Paste the access key from web3forms.com here. Every form message is then emailed to the address you signed up with. This comes first: if it is filled in, the CallMeBot key below is not used."
+        label: Web3Forms access key (optional, leave empty)
+        description: "Only needed if you set up a Web3Forms account. If a valid key is here, it is used instead of the email address above."
         type: string
       - name: callmebot_key
         label: CallMeBot key (delivers form messages to WhatsApp)
