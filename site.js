@@ -89,8 +89,9 @@
     if (contact.thanks_title) text('thanksTitle', contact.thanks_title);
     if (contact.thanks_text) text('thanksText', contact.thanks_text);
     if (contact.other_ways_title) text('altTitle', contact.other_ways_title);
-    var occ = $('inqOcc');
-    (contact.occasions || []).forEach(function (o) {
+    var occ = $('inqOcc'), occList = (contact.occasions || []).filter(Boolean);
+    if (occList.length) { while (occ.options.length > 1) occ.remove(1); }
+    occList.forEach(function (o) {
       if (!o) return;
       var op = document.createElement('option'); op.textContent = o; occ.appendChild(op);
     });
@@ -266,12 +267,12 @@
       e.preventDefault();
       var name = val('name'), phone = val('phone'), msg = val('message'), digits = phone.replace(/\D/g, '').length, bad = [];
       if (!name) bad.push('name');
-      if (digits < 10 || digits > 15) bad.push('phone');
+      if (digits < 7 || digits > 15) bad.push('phone');
       if (!msg) bad.push('message');
       ['name', 'phone', 'message'].forEach(function (n) { mark(n, bad.indexOf(n) > -1); });
       if (bad.length) {
         st.classList.add('err');
-        st.textContent = bad.length === 1 && bad[0] === 'phone' ? 'Please add a phone number Shruti can reach you on.'
+        st.textContent = bad.length === 1 && bad[0] === 'phone' ? 'Please add a phone number with its country code, for example +1 or +91.'
                                                                  : 'Please fill in your name, phone number and message.';
         form.elements[bad[0]].focus();
         return;
