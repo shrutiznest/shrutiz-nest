@@ -7,7 +7,7 @@
 
   // Paths saved by Pages CMS start with "/" (for example /images/cake.jpg).
   // Dropping that "/" keeps them working when the site lives in a sub-folder,
-  // such as username.github.io/shrutis-nest/.
+  // such as shrutiznest.github.io/ or username.github.io/repo-name/.
   function src(p) {
     if (!p) return '';
     p = String(p).trim();
