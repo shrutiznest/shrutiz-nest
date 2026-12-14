@@ -96,6 +96,10 @@ content:
       - name: thanks_text
         label: Text after a message is sent
         type: text
+      - name: web3forms_key
+        label: Web3Forms access key (sends form messages by email)
+        description: "Paste the access key from web3forms.com here. Every form message is then emailed to the address you signed up with. This comes first: if it is filled in, the CallMeBot key below is not used."
+        type: string
       - name: callmebot_key
         label: CallMeBot key (delivers form messages to WhatsApp)
         description: "With this key, form messages arrive in Shruti's WhatsApp even from people who do not use WhatsApp. To get one, save +34 644 97 54 14 in her phone, send it the WhatsApp message 'I allow callmebot to send me messages', and paste the key it replies with here. If it is empty, the form opens WhatsApp with the visitor's message filled in instead."

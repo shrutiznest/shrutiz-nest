@@ -121,7 +121,9 @@
     if (!wa && !ig) $('altWrap').hidden = true;
     formSettings = {
       number: String(contact.whatsapp_number || '').replace(/\D/g, ''),
-      key: String(contact.callmebot_key || '').trim()
+      key: String(contact.callmebot_key || '').trim(),
+      email: String(contact.web3forms_key || '').trim(),
+      biz: page.business_name || 'Shruti’s Nest'
     };
 
     // Cake gallery
@@ -189,7 +191,7 @@
   }
 
   // ---------- Gallery: mosaic of mixed tile sizes, category filters, "Show more" ----------
-  var galSettings = { all: 'All' }, formSettings = { number: '', key: '' };
+  var galSettings = { all: 'All' }, formSettings = { number: '', key: '', email: '', biz: '' };
   function initGallery() {
     var grid = $('cakeGrid'), figs = [].slice.call(grid.querySelectorAll('.ph')), note = $('noteTile'),
         btn = $('more'), cnt = $('morec'), chipBox = $('galChips'),
@@ -284,7 +286,32 @@
                  (occ ? '\nOccasion: ' + occ : '') + (date ? '\nDate needed: ' + date : '') + '\n\n' + msg;
       st.classList.remove('err');
       st.textContent = '';
-      if (formSettings.key && formSettings.number) {
+      if (form.elements.botcheck && form.elements.botcheck.checked) { done(); return; }
+      if (formSettings.email) {
+        sendBtn.disabled = true; st.textContent = 'Sending…';
+        var data = {
+          access_key: formSettings.email,
+          subject: 'New message from ' + name + ' (website)',
+          from_name: formSettings.biz + ' website',
+          Name: name, Phone: phone
+        };
+        if (occ) data.Occasion = occ;
+        if (date) data['Date needed'] = date;
+        data.Message = msg;
+        fetch('https://api.web3forms.com/submit', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+          body: JSON.stringify(data)
+        }).then(function (r) { return r.json(); })
+          .then(function (res) {
+            sendBtn.disabled = false; st.textContent = '';
+            if (res && res.success) done(); else throw new Error((res && res.message) || 'failed');
+          })
+          .catch(function () {
+            sendBtn.disabled = false; st.classList.add('err');
+            st.textContent = 'That did not go through. Please try again, or use WhatsApp or Instagram.';
+          });
+      } else if (formSettings.key && formSettings.number) {
         sendBtn.disabled = true; st.textContent = 'Sending…';
         fetch('https://api.callmebot.com/whatsapp.php?phone=%2B' + formSettings.number +
               '&apikey=' + encodeURIComponent(formSettings.key) + '&text=' + encodeURIComponent(body), { mode: 'no-cors' })
