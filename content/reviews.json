@@ -6,32 +6,39 @@
     {
       "quote": "I was going to message you anyway… the cakes were outstanding! Everyone went crazy over the rasmalai cake. I loved the choco-vanilla one too.\n\nYou are surely going to get more business. My friends took your contact too. Everyone was blown away!",
       "name": "Srimoyee D.",
-      "occasion": "Rasmalai and choco-vanilla birthday cakes"
+      "occasion": "Rasmalai and choco-vanilla birthday cakes",
+      "rating": "5"
     },
     {
       "quote": "Thank you so much for the beautiful cake and cupcakes for Nurvi’s birthday. Everyone absolutely enjoyed them and loved how delicious they were! So many of our guests were asking for your number because they want to order cakes from you in the future.\n\nThank you again for making Nurvi’s birthday so special!",
       "name": "Nurvi’s mom",
-      "occasion": "Birthday cake and cupcakes"
+      "occasion": "Birthday cake and cupcakes",
+      "rating": "5"
     },
     {
       "quote": "We all loved it. Our guests loved it too. Almost everyone had it twice!",
-      "name": "Nehal"
+      "name": "Nehal",
+      "rating": "5"
     },
     {
       "quote": "Thank you for the delicious cake! The cake was yum, everyone loved it. Thank you for accepting a last-minute order.",
-      "name": "Jyotsna M."
+      "name": "Jyotsna M.",
+      "rating": "5"
     },
     {
       "quote": "Everybody relished the cake. The flavour was amazing. Thank you!",
-      "name": "Mrinal S."
+      "name": "Mrinal S.",
+      "rating": "5"
     },
     {
       "quote": "All the cake was finished. Everyone liked it. Will share your number!",
-      "name": "Siddhi"
+      "name": "Siddhi",
+      "rating": "5"
     },
     {
       "quote": "The cake was yummy. Very nice!",
-      "name": "Haneet V."
+      "name": "Haneet V.",
+      "rating": "5"
     }
   ]
 }
