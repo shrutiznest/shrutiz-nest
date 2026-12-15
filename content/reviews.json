@@ -2,5 +2,12 @@
   "title": "Kind words",
   "intro": "What customers have said about their cakes.",
   "more_button": "Show more reviews",
-  "reviews": []
+  "reviews": [
+    {
+      "quote": "Nice Cake",
+      "name": "Priya S.",
+      "occasion": "Birthday",
+      "rating": "5"
+    }
+  ]
 }
