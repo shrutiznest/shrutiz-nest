@@ -41,7 +41,7 @@
 
   function render(c) {
     var top = c.top || {}, menu = c.menu || {}, contact = c.contact || {}, gallery = c.gallery || {},
-        about = c.about || {}, footer = c.footer || {}, page = c.page || {};
+        about = c.about || {}, footer = c.footer || {}, page = c.page || {}, reviews = c.reviews || {};
     var biz = page.business_name || 'Shruti’s Nest';
 
     // Page details (browser tab and search engines)
@@ -176,6 +176,9 @@
       bp.appendChild(bimg);
     }
 
+    // Customer reviews (the section stays hidden until at least one review is added)
+    renderReviews(reviews);
+
     // Footer
     text('footBlurb', footer.blurb);
     if (footer.explore_heading) text('footExploreH', footer.explore_heading);
@@ -189,6 +192,65 @@
       var p = document.createElement('p'); p.textContent = n; fn.appendChild(p);
     });
     if (!fn.children.length) $('footNotesCol').hidden = true;
+  }
+
+  // ---------- Customer reviews ----------
+  function renderReviews(rv) {
+    var list = (rv.reviews || []).filter(function (r) { return r && String(r.quote || '').trim(); });
+    if (!list.length) return;
+    text('rvTitle', rv.title || 'Kind words');
+    text('rvIntro', rv.intro);
+    if (!rv.intro) $('rvIntro').hidden = true;
+    if (rv.more_button) text('rvMore', rv.more_button);
+    var grid = $('rvGrid'), ns = 'http://www.w3.org/2000/svg', star = 'M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4-4.7-4.4 6.4-.8z';
+    function svg(cls, vb, d) {
+      var s = document.createElementNS(ns, 'svg'); s.setAttribute('viewBox', vb); s.setAttribute('aria-hidden', 'true');
+      if (cls) s.setAttribute('class', cls);
+      var p = document.createElementNS(ns, 'path'); p.setAttribute('d', d); s.appendChild(p); return s;
+    }
+    var cards = list.map(function (r, i) {
+      var fig = document.createElement('figure');
+      fig.className = 'rv' + (i === 0 && list.length > 2 ? ' feat' : '');
+      var q = svg('q', '0 0 32 32', 'M13 7C7.5 8.6 4 12.9 4 18.6V25h9v-9H8.6c.4-3.3 2.4-5.6 5.4-6.6zm15 0c-5.5 1.6-9 5.9-9 11.6V25h9v-9h-4.4c.4-3.3 2.4-5.6 5.4-6.6z');
+      q.querySelector('path').setAttribute('fill', 'currentColor');
+      fig.appendChild(q);
+      var stars = parseInt(r.rating, 10);
+      if (stars >= 1 && stars <= 5) {
+        var st = document.createElement('div'); st.className = 'stars';
+        st.setAttribute('role', 'img'); st.setAttribute('aria-label', stars + ' out of 5 stars');
+        for (var k = 1; k <= 5; k++) st.appendChild(svg(k <= stars ? '' : 'off', '0 0 24 24', star));
+        fig.appendChild(st);
+      }
+      var bq = document.createElement('blockquote');
+      paragraphs(bq, r.quote);
+      fig.appendChild(bq);
+      var name = String(r.name || '').trim();
+      if (name || r.occasion) {
+        var cap = document.createElement('figcaption');
+        var av = document.createElement('span'); av.className = 'av'; av.setAttribute('aria-hidden', 'true');
+        av.textContent = name ? name.split(/\s+/).slice(0, 2).map(function (w) { return w.charAt(0).toUpperCase(); }).join('') : '♥';
+        var who = document.createElement('span'); who.className = 'who';
+        if (name) { var nm = document.createElement('span'); nm.className = 'nm'; nm.textContent = name; who.appendChild(nm); }
+        if (r.occasion) { var oc = document.createElement('span'); oc.className = 'oc'; oc.textContent = r.occasion; who.appendChild(oc); }
+        cap.appendChild(av); cap.appendChild(who); fig.appendChild(cap);
+      }
+      grid.appendChild(fig);
+      return fig;
+    });
+    $('reviews').hidden = false;
+    $('footRvItem').hidden = false;
+    var mq = window.matchMedia('(min-width:720px)'), shown = 0;
+    function step() { return mq.matches ? 7 : 4; }
+    function show(n) {
+      shown = Math.min(cards.length, n);
+      cards.forEach(function (c, i) { c.hidden = i >= shown; });
+      $('rvMoreWrap').hidden = shown >= cards.length;
+    }
+    show(step());
+    $('rvMore').addEventListener('click', function () {
+      var first = shown; show(shown + step());
+      if (cards[first]) { cards[first].setAttribute('tabindex', '-1'); cards[first].focus({ preventScroll: true }); }
+    });
   }
 
   // ---------- Gallery: mosaic of mixed tile sizes, category filters, "Show more" ----------
@@ -402,7 +464,7 @@
   initTopbar();
 
   // Each part of the page has its own file in the content folder (one per menu item in Pages CMS).
-  var parts = ['top', 'menu', 'contact', 'gallery', 'about', 'footer', 'page'];
+  var parts = ['top', 'menu', 'contact', 'gallery', 'about', 'reviews', 'footer', 'page'];
   Promise.all(parts.map(function (name) {
     return fetch('content/' + name + '.json', { cache: 'no-cache' })
       .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })

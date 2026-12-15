@@ -218,6 +218,48 @@ content:
         description: A portrait photo (taller than it is wide) fits the arch best. Leave empty to show the placeholder.
         type: image
 
+  - name: reviews
+    label: 5b. Customer reviews
+    icon: MessageFavourite
+    type: file
+    path: content/reviews.json
+    fields:
+      - name: title
+        label: Heading
+        type: string
+      - name: intro
+        label: Line under the heading
+        type: string
+      - name: more_button
+        label: Show more button text
+        description: Shown when there are more than 7 reviews on computers or 4 on phones.
+        type: string
+      - name: reviews
+        label: Reviews
+        description: Add one entry per review. The first review is shown large in purple when there are at least 3. Drag to change the order. The section only appears on the website once there is at least one review.
+        type: object
+        list: true
+        fields:
+          - name: quote
+            label: What the customer said
+            description: Paste their words as they wrote them. Leave an empty line between paragraphs.
+            type: text
+            required: true
+          - name: name
+            label: Customer name
+            description: For example "Priya S." or "Priya Sharma". Only add a full name if the customer is happy for it to be shown.
+            type: string
+          - name: occasion
+            label: Occasion or cake (optional)
+            description: A short line under the name, for example "Rasmalai cake for her mother's 60th".
+            type: string
+          - name: rating
+            label: Star rating (optional)
+            description: Leave empty to show no stars.
+            type: select
+            options:
+              values: ["5", "4", "3", "2", "1"]
+
   - name: footer
     label: 6. Footer (bottom of page)
     icon: LayoutBottom

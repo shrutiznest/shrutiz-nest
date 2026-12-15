@@ -51,7 +51,7 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--line);outline-offse
 .topbar-nav a{color:var(--ink);text-decoration:none;padding:6px 0;border-bottom:2px solid transparent;white-space:nowrap}
 .topbar-nav a:hover{color:var(--accent);border-bottom-color:var(--line)}
 .topbar a:focus-visible{outline:2px solid var(--line);outline-offset:3px;border-radius:4px}
-#cakes,#gallery,#about,#contact{scroll-margin-top:calc(74px + env(safe-area-inset-top,0px))}
+#cakes,#gallery,#about,#reviews,#contact{scroll-margin-top:calc(74px + env(safe-area-inset-top,0px))}
 @media (max-width:520px){.topbar-nav{gap:13px;font-size:.84rem}.topbar-in{padding:0 12px}.topbar-logo img{height:42px}}
 @media (max-width:340px){.topbar-nav a:first-child{display:none}}
 @media (prefers-reduced-motion:reduce){.topbar,.topbar.show{transition:none}}
@@ -129,6 +129,38 @@ dialog.lb .x{position:absolute;top:-44px;right:0;background:#fff;color:#231b44;b
 .launched .head .tag{animation:rise .8s .5s cubic-bezier(.2,.7,.2,1) both}
 .launched .head .nav{animation:rise .8s .62s cubic-bezier(.2,.7,.2,1) both}
 .launched #cakes{animation:rise 1s .75s cubic-bezier(.2,.7,.2,1) both}
+/* ---- customer reviews ---- */
+.reviews{max-width:1040px;margin:0 auto;padding:8px 18px 64px}
+.reviews[hidden]{display:none}
+.rv-head{text-align:center;margin:0 auto 30px;max-width:46ch}
+.rv-head h2{font-size:clamp(1.8rem,6vw,2.4rem);color:var(--accent);margin:0 0 8px;letter-spacing:.02em}
+.rv-head p{margin:0;color:var(--muted)}
+.rv-grid{display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
+@media (min-width:720px){.rv-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}}
+@media (min-width:960px){.rv-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.rv{margin:0;background:var(--panel);border-radius:20px;padding:26px 24px 22px;display:flex;flex-direction:column;gap:16px;box-shadow:0 1px 2px rgba(35,27,68,.05);border:1px solid var(--rule)}
+.rv[hidden]{display:none}
+.rv .q{width:30px;height:30px;color:var(--line);flex:none}
+.rv blockquote{margin:0;font-size:1rem;line-height:1.65;color:var(--ink);flex:1}
+.rv blockquote p{margin:0 0 10px}.rv blockquote p:last-child{margin:0}
+.rv .stars{display:flex;gap:2px;color:#e0a43a}
+.rv .stars svg{width:16px;height:16px;fill:currentColor}
+.rv .stars .off{color:#dcd7ea}
+.rv figcaption{display:flex;align-items:center;gap:12px;padding-top:14px;border-top:1px solid var(--rule)}
+.rv .av{flex:none;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:#ece7f7;color:var(--accent);font-family:Marcellus,Georgia,serif;font-size:1.05rem}
+.rv .who{display:grid;line-height:1.3;min-width:0}
+.rv .nm{font-weight:600;color:var(--ink)}
+.rv .oc{font-size:.85rem;color:var(--muted)}
+.rv.feat{background:#2f2366;border-color:#2f2366;color:#fff}
+.rv.feat blockquote{color:#fff;font-family:Marcellus,Georgia,serif;font-size:1.22rem;line-height:1.55}
+.rv.feat .q{color:#f4a3bd}
+.rv.feat figcaption{border-top-color:rgba(255,255,255,.15)}
+.rv.feat .av{background:rgba(255,255,255,.14);color:#fff}
+.rv.feat .nm{color:#fff}.rv.feat .oc{color:#c9c1e8}
+.rv.feat .stars .off{color:rgba(255,255,255,.25)}
+@media (min-width:720px){.rv.feat{grid-column:span 2}}
+.rv-more{text-align:center;margin-top:24px}
+.rv-more[hidden]{display:none}
 /* ---- contact section: deep plum info panel + form ---- */
 .contact-sec{max-width:1040px;margin:0 auto;padding:0 18px 72px}
 .contact-in{background:var(--panel);border-radius:24px;display:grid;overflow:hidden;position:relative;box-shadow:0 1px 2px rgba(35,27,68,.05),0 18px 40px -24px rgba(35,27,68,.35)}
@@ -271,6 +303,12 @@ dialog.lb .x{position:absolute;top:-44px;right:0;background:#fff;color:#231b44;b
   </div>
 </section>
 
+<section class="reviews" id="reviews" aria-labelledby="rvTitle" hidden>
+  <div class="rv-head"><h2 id="rvTitle">Kind words</h2><p id="rvIntro"></p></div>
+  <div class="rv-grid" id="rvGrid"></div>
+  <div class="rv-more" id="rvMoreWrap" hidden><button type="button" class="btn more-btn" id="rvMore">Show more reviews</button></div>
+</section>
+
 <section class="contact-sec" id="contact" aria-labelledby="contactTitle">
   <div class="contact-in">
     <div class="c-intro">
@@ -320,7 +358,7 @@ dialog.lb .x{position:absolute;top:-44px;right:0;background:#fff;color:#231b44;b
     </div>
     <nav class="foot-col" aria-label="Footer">
       <h2 id="footExploreH">Explore</h2>
-      <ul><li><a href="#cakes" data-label="cakes">Our Cakes</a></li><li><a href="#gallery" data-label="gallery">Gallery</a></li><li><a href="#about" data-label="about">About</a></li><li><a href="#contact" data-label="contact">Contact</a></li></ul>
+      <ul><li><a href="#cakes" data-label="cakes">Our Cakes</a></li><li><a href="#gallery" data-label="gallery">Gallery</a></li><li><a href="#about" data-label="about">About</a></li><li id="footRvItem" hidden><a href="#reviews" data-label="reviews">Reviews</a></li><li><a href="#contact" data-label="contact">Contact</a></li></ul>
     </nav>
     <div class="foot-col">
       <h2 id="footContactH">Contact</h2>
@@ -341,6 +379,6 @@ dialog.lb .x{position:absolute;top:-44px;right:0;background:#fff;color:#231b44;b
 </footer>
 
 <dialog class="lb" id="lb" aria-label="Cake photo"><button type="button" class="x" id="lbx">Close</button><img id="lbi" alt=""></dialog>
-<script src="site.js?v=7" defer></script>
+<script src="site.js?v=8" defer></script>
 </body>
 </html>
