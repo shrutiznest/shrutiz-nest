@@ -1,0 +1,29 @@
+# Keeps the search-engine copy of the page text in index.html up to date.
+# Runs whenever content changes (for example a save in Pages CMS), then commits index.html.
+name: Update page text for search engines
+on:
+  push:
+    branches: [main]
+    paths: ['content/**', 'scripts/prerender.py']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: prerender
+  cancel-in-progress: false
+jobs:
+  prerender:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Write page text into index.html
+        run: python3 scripts/prerender.py
+      - name: Commit if changed
+        run: |
+          if git diff --quiet; then echo "No changes"; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898338+github-actions[bot]@users.noreply.github.com"
+          git add index.html
+          git commit -m "Update page text for search engines"
+          git pull --rebase origin main
+          git push
