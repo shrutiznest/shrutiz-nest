@@ -1,6 +1,6 @@
 {
-  "title": "Cake Gallery",
-  "intro": "A look at some of the cakes baked at Shruti’s Nest.",
+  "title": "Cakes I’ve baked",
+  "intro": "A few of the cakes I’ve made for birthdays, anniversaries and other happy days.",
   "show_more_button": "Show more cakes",
   "photos": [
     {
@@ -307,5 +307,5 @@
   "all_label": "All",
   "highlight_title": "Since 2020",
   "highlight_script": "baked fresh, made with love",
-  "highlight_text": "For birthdays, anniversaries and every sweet moment in between."
+  "highlight_text": "From my kitchen to your celebrations."
 }

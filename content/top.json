@@ -1,10 +1,10 @@
 {
   "logo": "/images/logo.png",
-  "headline": "Freshly baked cakes, made with love",
+  "headline": "Fresh cakes, baked with love in my home kitchen",
   "menu_labels": {
-    "cakes": "Our Cakes",
+    "cakes": "My Cakes",
     "gallery": "Gallery",
-    "about": "About",
+    "about": "About me",
     "contact": "Contact"
   }
 }
